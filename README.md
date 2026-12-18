@@ -2,9 +2,9 @@
 
 Aplicación web en Flask que procesa las notas de varios estudiantes (ciclo mientras) e indica si aprueban, reprueban por faltas, reprueban por notas o dan recuperación.
 
-**Autor:** (Giuliana)
+**Autor:** (Giuliana Sanchez)
 
-**Aplicación en Render:** (pega aquí el enlace https://nombre.onrender.com)
+**Aplicación en Render:** https://sistema-academico-xczi.onrender.com/
 
 ## Reglas
 - Asistencia < 75: reprueba por faltas
