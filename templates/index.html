@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema académico</title>
+<style>
+  :root { --bg:#f4f6fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --primary:#2563eb; --ok:#15803d; --bad:#b91c1c; --warn:#b45309; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111827; --card:#1f2937; --text:#f3f4f6; --muted:#9ca3af; --primary:#3b82f6; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; --line:#374151; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, Arial, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:14px; }
+  label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+  input { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:1rem; }
+  button { margin-top:16px; padding:10px 18px; border:0; border-radius:8px; background:var(--primary); color:#fff; font-size:1rem; cursor:pointer; }
+  button.sec { background:transparent; color:var(--bad); border:1px solid var(--bad); }
+  .error { color:var(--bad); margin:0 0 12px; font-weight:600; }
+  .aviso { color:var(--warn); margin:0 0 12px; font-weight:600; }
+  .resumen { display:flex; gap:12px; flex-wrap:wrap; }
+  .pill { flex:1; min-width:150px; text-align:center; padding:12px; border-radius:10px; border:1px solid var(--line); }
+  .pill b { display:block; font-size:1.6rem; }
+  .tabla { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:10px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sistema académico</h1>
+  <p class="sub">Ingrese los datos de cada estudiante y agréguelo a la tabla.</p>
+
+  <div class="card">
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    {% if pendiente %}<p class="aviso">{{ datos.get('nombre') }} debe dar la prueba de recuperación. Ingrese la nota y pulse de nuevo el botón.</p>{% endif %}
+    <form method="post">
+      <div class="grid">
+        <div><label>Nombre y apellido</label><input name="nombre" required value="{{ datos.get('nombre','') }}"></div>
+        <div><label>Nota de medio ciclo (0 a 10)</label><input name="medio" type="number" step="0.01" min="0" max="10" required value="{{ datos.get('medio','') }}"></div>
+        <div><label>Nota de fin de ciclo (0 a 10)</label><input name="fin" type="number" step="0.01" min="0" max="10" required value="{{ datos.get('fin','') }}"></div>
+        <div><label>Asistencia (0 a 100)</label><input name="asistencia" type="number" step="0.01" min="0" max="100" required value="{{ datos.get('asistencia','') }}"></div>
+        {% if pendiente %}
+        <div><label>Nota de recuperación (0 a 10)</label><input name="recuperacion" type="number" step="0.01" min="0" max="10" required autofocus value="{{ datos.get('recuperacion','') }}"></div>
+        {% endif %}
+      </div>
+      <button type="submit">{{ 'Calcular con recuperación' if pendiente else 'Agregar estudiante' }}</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Resumen final</h2>
+    <div class="resumen">
+      <div class="pill"><b>{{ total }}</b>Ingresados</div>
+      <div class="pill"><b class="ok">{{ aprobados }}</b>Aprobaron</div>
+      <div class="pill"><b class="bad">{{ reprobados }}</b>Reprobaron</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Resultados</h2>
+    {% if estudiantes %}
+    <div class="tabla">
+      <table>
+        <thead><tr><th>#</th><th>Estudiante</th><th>Medio</th><th>Fin</th><th>Asist.</th><th>Recup.</th><th>Resultado</th></tr></thead>
+        <tbody>
+        {% for e in estudiantes %}
+          <tr>
+            <td>{{ loop.index }}</td><td>{{ e.nombre }}</td><td>{{ e.medio }}</td><td>{{ e.fin }}</td><td>{{ e.asistencia }}</td>
+            <td>{{ e.recuperacion if e.recuperacion is not none else '—' }}</td>
+            <td class="{{ 'ok' if e.aprueba else 'bad' }}">{{ e.resultado }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post"><input type="hidden" name="accion" value="limpiar"><button class="sec" type="submit">Limpiar tabla</button></form>
+    {% else %}
+      <p class="sub">Aún no hay estudiantes ingresados.</p>
+    {% endif %}
+  </div>
+</main>
+</body>
+</html>
